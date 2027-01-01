@@ -9,6 +9,7 @@ no account, no telemetry, nothing to pay for.
 - **Why it slowed down** records the cause while sysdeck is open. A mark on the graph shows when.
 - **Dev** lists tool versions, cache sizes and which of your programs hold a network port.
 - F5 scans again.
+- `sysdeck.exe --minimized` starts it in the taskbar, for use at login. Opening it again shows the same window.
 
 ## What it can change
 

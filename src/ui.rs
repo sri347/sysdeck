@@ -20,6 +20,7 @@ pub struct App {
     muted: BTreeSet<String>, store: usize,
     log: VecDeque<(Tone, String)>,
     placed: bool,
+    minimize: bool,
     shot: Option<Shot>,
 }
 struct Shot { path: PathBuf, open: Option<String>, sent: bool, since: Instant }
@@ -43,7 +44,7 @@ pub fn shop_url(store: &str, query: &str) -> String {
 }
 
 impl App {
-    pub fn new(cc: &eframe::CreationContext, shot: Option<(PathBuf, bool, Option<String>)>) -> Self {
+    pub fn new(cc: &eframe::CreationContext, shot: Option<(PathBuf, bool, Option<String>)>, minimize: bool) -> Self {
         theme::fonts(&cc.egui_ctx);
         let (tx, rx) = channel();
         let (done_tx, done_rx) = channel();
@@ -58,6 +59,7 @@ impl App {
             filter: None, show_muted: false, open: None, asked: BTreeSet::new(), armed: None, running: BTreeSet::new(),
             muted: load("muted").lines().map(String::from).collect(), store: guess_store(), log: VecDeque::new(),
             placed: false,
+            minimize,
             shot: shot.map(|(path, _, open)| Shot { path, open, sent: false, since: Instant::now() }),
         };
         a.scan(&cc.egui_ctx, None);
@@ -387,6 +389,7 @@ impl App {
         self.placed = true;
         let at = Pos2::new(((m.x - o.width()) / 2.0).max(0.0), ((m.y - 62.0 - o.height()) / 2.0).max(0.0));
         ctx.send_viewport_cmd(egui::ViewportCommand::OuterPosition(at));
+        if self.minimize { ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true)); }
     }
 
     fn screenshot(&mut self, ctx: &egui::Context) {

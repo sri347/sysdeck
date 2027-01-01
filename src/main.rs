@@ -14,11 +14,14 @@ fn main() -> eframe::Result {
         let smooth = args.get(2).is_some_and(|a| a == "smooth");
         (args.get(1).cloned().unwrap_or("sysdeck.png".into()).into(), smooth, args.get(2 + smooth as usize).cloned())
     });
+    // Opened a second time, for example from the Start menu after login started it: show the window that is already there.
+    if shot.is_none() && sys::show_existing("sysdeck") { return Ok(()); }
+    let minimized = args.iter().any(|a| a == "--minimized");
     let options = eframe::NativeOptions {
         viewport: eframe::egui::ViewportBuilder::default().with_title("sysdeck").with_icon(icon()).with_inner_size([1240.0, 610.0]).with_min_inner_size([980.0, 560.0]),
         ..Default::default()
     };
-    eframe::run_native("sysdeck", options, Box::new(|cc| Ok(Box::new(ui::App::new(cc, shot)))))
+    eframe::run_native("sysdeck", options, Box::new(|cc| Ok(Box::new(ui::App::new(cc, shot, minimized)))))
 }
 
 fn report() -> String {

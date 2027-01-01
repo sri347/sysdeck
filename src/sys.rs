@@ -96,3 +96,25 @@ pub fn human(b: u64) -> String {
     let g = b as f64 / 1_073_741_824.0;
     if g >= 1.0 { format!("{g:.1} GB") } else { format!("{:.0} MB", b as f64 / 1_048_576.0) }
 }
+
+/// Brings an already open window of this app to the front. False when there is none.
+pub fn show_existing(title: &str) -> bool {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{FindWindowExW, GetWindowThreadProcessId, SetForegroundWindow, ShowWindow, SW_RESTORE};
+    let title: Vec<u16> = title.encode_utf16().chain([0]).collect();
+    let me = std::env::current_exe().ok().and_then(|p| p.file_name().map(|n| n.to_owned()));
+    let mut procs = sysinfo::System::new();
+    procs.refresh_processes(sysinfo::ProcessesToUpdate::All, true);
+    let mut h = std::ptr::null_mut();
+    loop {
+        // Safety: plain window lookups; a stale handle only makes the calls fail.
+        h = unsafe { FindWindowExW(std::ptr::null_mut(), h, std::ptr::null(), title.as_ptr()) };
+        if h.is_null() { return false; }
+        let mut pid = 0;
+        unsafe { GetWindowThreadProcessId(h, &mut pid) };
+        // A folder window can also be called "sysdeck", so check who owns it.
+        if procs.process(sysinfo::Pid::from_u32(pid)).map(|p| p.name()) == me.as_deref() {
+            unsafe { ShowWindow(h, SW_RESTORE); SetForegroundWindow(h); }
+            return true;
+        }
+    }
+}
