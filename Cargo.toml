@@ -1,0 +1,23 @@
+[package]
+name = "sysdeck"
+version = "0.1.0"
+edition = "2021"
+description = "One-screen health dashboard for a Windows developer machine"
+
+[dependencies]
+eframe = { version = "0.31", default-features = false, features = ["glow", "default_fonts"] }
+sysinfo = { version = "0.33", default-features = false, features = ["system", "disk", "network"] }
+wmi = "0.14"
+winreg = "0.55"
+png = "0.17"
+windows-sys = { version = "0.59", features = [
+  "Win32_Foundation", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging",
+  "Win32_System_Threading", "Win32_System_Registry", "Win32_Networking_WinInet",
+] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+strip = true
+panic = "unwind"
